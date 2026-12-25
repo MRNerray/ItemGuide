@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "itemguide",
+  "version": "${version}",
+  "name": "ItemGuide",
+  "description": "Справочник по предметам и блокам Minecraft (характеристики, рецепты и способ крафта), помощник новичка с достижениями и своими значками, подробным экраном по F9 и компактный островок в стиле liquid glass с головой игрока, координатами и FPS.",
+  "authors": [
+    "ItemGuide"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/itemguide/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "ru.itemguide.ItemGuideMod"
+    ],
+    "client": [
+      "ru.itemguide.ItemGuideClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

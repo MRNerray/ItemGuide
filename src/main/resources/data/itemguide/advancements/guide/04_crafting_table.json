@@ -1,0 +1,32 @@
+{
+    "display":  {
+                    "icon":  {
+                                 "item":  "itemguide:badge_crafting_table"
+                             },
+                    "title":  {
+                                  "translate":  "guide.step.crafting_table.title"
+                              },
+                    "description":  {
+                                        "translate":  "guide.step.crafting_table.desc"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  true
+                },
+    "parent":  "itemguide:guide/03_sticks",
+    "criteria":  {
+                     "got":  {
+                                 "trigger":  "minecraft:inventory_changed",
+                                 "conditions":  {
+                                                    "items":  [
+                                                                  {
+                                                                      "items":  [
+                                                                                    "minecraft:crafting_table"
+                                                                                ]
+                                                                  }
+                                                              ]
+                                                }
+                             }
+                 }
+}

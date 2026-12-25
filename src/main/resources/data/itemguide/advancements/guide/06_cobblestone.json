@@ -1,0 +1,32 @@
+{
+    "display":  {
+                    "icon":  {
+                                 "item":  "itemguide:badge_cobblestone"
+                             },
+                    "title":  {
+                                  "translate":  "guide.step.cobblestone.title"
+                              },
+                    "description":  {
+                                        "translate":  "guide.step.cobblestone.desc"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  true
+                },
+    "parent":  "itemguide:guide/05_wooden_tool",
+    "criteria":  {
+                     "got":  {
+                                 "trigger":  "minecraft:inventory_changed",
+                                 "conditions":  {
+                                                    "items":  [
+                                                                  {
+                                                                      "items":  [
+                                                                                    "minecraft:cobblestone"
+                                                                                ]
+                                                                  }
+                                                              ]
+                                                }
+                             }
+                 }
+}

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ItemGuide — справочник и помощник новичка для Minecraft 1.20</title>
+<meta name="description" content="ItemGuide — мод для Minecraft Java Edition 1.20 (Fabric): справочник предметов и рецептов, помощник новичка с достижениями и плавающий островок с координатами и FPS.">
+<meta name="theme-color" content="#0f1913">
+<link rel="icon" href="icon.png">
+<style>
+  :root{
+    --bg:#0e1410; --surface:#131c16; --surface-2:#1a261d; --input:#101712;
+    --border:#26382b; --border-hi:#3b5443; --text:#eef5ea; --muted:#93a696;
+    --accent:#7bc96f; --accent-2:#b7e86e; --on-accent:#0d150f;
+    --accent-soft:#1b2b1e; --accent-edge:#3c5c3f;
+    --font:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font); font-size:16.5px; line-height:1.6; -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  img{display:block; max-width:100%}
+  .wrap{width:min(1140px, calc(100% - 40px)); margin:0 auto}
+  section{scroll-margin-top:78px}
+
+  .nav{position:sticky; top:0; z-index:20; backdrop-filter:blur(12px);
+    background:color-mix(in srgb, var(--bg) 84%, transparent); border-bottom:1px solid var(--border)}
+  .nav-in{display:flex; align-items:center; gap:18px; height:62px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; text-decoration:none; font-size:18px; white-space:nowrap}
+  .brand img{width:28px; height:28px; image-rendering:pixelated; border-radius:6px}
+  .nav-links{display:flex; gap:22px; margin-left:auto; font-size:15px}
+  .nav-links a{color:var(--muted); text-decoration:none; transition:color .2s}
+  .nav-links a:hover{color:var(--accent-2)}
+  .btn{display:inline-flex; align-items:center; gap:9px; padding:10px 18px; border-radius:12px;
+    font-family:inherit; font-size:15px; font-weight:600; text-decoration:none; cursor:pointer;
+    border:1px solid transparent; background:none; color:var(--text);
+    transition:background-color .2s, border-color .2s, color .2s}
+  .btn:focus-visible, a:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .btn svg{width:16px; height:16px; flex:none}
+  .btn-primary{background:var(--accent); color:var(--on-accent); box-shadow:0 10px 30px -12px var(--accent)}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{border-color:var(--border-hi); color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent); color:var(--accent-2)}
+  .btn-sm{padding:7px 12px; font-size:14px}
+
+  .lang{position:relative}
+  .lang-btn{padding:7px 11px}
+  .lang-btn svg{width:15px; height:15px}
+  .lang-menu{position:absolute; right:0; top:calc(100% + 8px); min-width:170px; padding:6px;
+    border:1px solid var(--border); background:var(--surface); box-shadow:0 20px 50px -20px #000; border-radius:12px; z-index:40; display:grid; gap:2px}
+  .lang-menu[hidden]{display:none}
+  .lang-menu button{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
+    text-align:left; padding:8px 11px; border:0; border-radius:8px; background:transparent; color:var(--text); font:inherit; font-size:14.5px; cursor:pointer}
+  .lang-menu button:hover{background:var(--surface-2)}
+  .lang-menu button[aria-checked="true"]{color:var(--accent-2)}
+  .lang-menu button[aria-checked="true"]::after{content:"\2713"; font-size:12px}
+
+  .hero{position:relative; overflow:hidden; padding:84px 0 60px; border-bottom:1px solid var(--border)}
+  .hero::before{content:""; position:absolute; inset:-220px -100px auto -100px; height:620px; pointer-events:none;
+    background:
+      radial-gradient(520px 320px at 74% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+      radial-gradient(430px 260px at 22% 12%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 70%);
+    filter:blur(10px); opacity:.9}
+  .hero-in{position:relative; display:grid; grid-template-columns:1.15fr .85fr; gap:44px; align-items:center}
+  .kicker{display:inline-flex; align-items:center; gap:8px; font-size:13.5px; color:var(--muted);
+    border:1px solid var(--border); border-radius:999px; padding:5px 12px; background:color-mix(in srgb, var(--surface) 70%, transparent)}
+  .kicker i{width:7px; height:7px; border-radius:50%; background:var(--accent); display:block}
+  h1{font-size:clamp(34px, 4.6vw, 54px); line-height:1.07; letter-spacing:-.03em; margin:20px 0 16px; font-weight:800}
+  h1 .hl{color:var(--accent); background:linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
+    background-size:220% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
+  .lead{font-size:18px; color:var(--muted); margin:0 0 26px; max-width:56ch}
+  .cta-row{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px}
+  .cta-row .btn{padding:12px 20px; font-size:15.5px}
+  .fine{font-size:13.5px; color:var(--muted); margin:0}
+  .shot{border:1px solid var(--border-hi); background:var(--surface); border-radius:20px; padding:26px; text-align:center; box-shadow:0 30px 80px -36px #000}
+  .shot img{width:132px; height:132px; margin:0 auto 14px; image-rendering:pixelated; border-radius:22px}
+  .shot b{display:block; font-size:20px; letter-spacing:.01em}
+  .shot span{font-size:13.5px; color:var(--muted)}
+
+  .sec{padding:64px 0 0}
+  h2{font-size:clamp(26px, 3vw, 36px); letter-spacing:-.02em; margin:0 0 8px; font-weight:800}
+  .sec-lead{color:var(--muted); margin:0 0 26px; max-width:62ch; font-size:16.5px}
+  .cards{display:grid; grid-template-columns:repeat(3, 1fr); gap:18px}
+  .card{border:1px solid var(--border); background:linear-gradient(180deg, var(--surface-2), var(--surface)); border-radius:20px; padding:22px}
+  .card h3{margin:0 0 8px; font-size:19px}
+  .card p{margin:0; color:var(--muted); font-size:14.5px}
+  .ico{width:42px; height:42px; border-radius:12px; display:grid; place-items:center; margin-bottom:14px;
+    background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent-edge)}
+  .ico svg{width:20px; height:20px}
+  .keys{width:100%; border-collapse:collapse; border:1px solid var(--border); border-radius:14px; overflow:hidden}
+  .keys td{padding:11px 14px; border-bottom:1px solid var(--border); font-size:14.5px; vertical-align:top}
+  .keys tr:last-child td{border-bottom:0}
+  .keys td:first-child{width:74px; font-weight:700; white-space:nowrap}
+  kbd{display:inline-block; min-width:40px; text-align:center; padding:2px 8px; border-radius:7px; border:1px solid var(--border-hi);
+    background:var(--input); font-family:ui-monospace, Consolas, monospace; font-size:13px; color:var(--accent-2)}
+  .keys td:nth-child(2){color:var(--muted)}
+  .steps{list-style:none; margin:0; padding:0; display:grid; gap:10px; counter-reset:st}
+  .steps li{counter-increment:st; position:relative; padding:12px 16px 12px 50px; border:1px solid var(--border); border-radius:14px;
+    background:var(--surface); color:var(--muted); font-size:15px}
+  .steps li::before{content:counter(st); position:absolute; left:14px; top:11px; width:24px; height:24px; border-radius:50%;
+    display:grid; place-items:center; background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:13px; box-shadow:inset 0 0 0 1px var(--accent-edge)}
+  .note{margin:16px 0 0; border-left:2px solid var(--accent); padding:6px 0 6px 14px; color:var(--muted); font-size:14px}
+
+  .foot{margin-top:72px; border-top:1px solid var(--border); padding:26px 0; color:var(--muted); font-size:14px}
+  .foot-in{display:flex; flex-wrap:wrap; gap:10px 22px; justify-content:space-between; align-items:center}
+  .foot a{color:var(--muted); text-decoration:none}
+  .foot a:hover{color:var(--accent-2)}
+
+  @media (max-width:980px){
+    .hero-in{grid-template-columns:1fr; gap:30px}
+    .cards{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .nav-links{display:none}
+    .nav-in{gap:10px}
+    .hero{padding:64px 0 44px}
+    .sec{padding:48px 0 0}
+  }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+</style>
+</head>
+<body id="top">
+
+<nav class="nav" aria-label="ItemGuide">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><img src="icon.png" alt="" width="28" height="28"><span>ItemGuide</span></a>
+    <div class="nav-links">
+      <a href="#features" data-i18n="nav.features">Возможности</a>
+      <a href="#keys" data-i18n="nav.keys">Клавиши</a>
+      <a href="#install" data-i18n="nav.install">Установка</a>
+    </div>
+    <div class="lang">
+      <button class="btn btn-ghost btn-sm lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Язык">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.600 12 3z"/></svg>
+        <span id="langLabel">Русский</span>
+      </button>
+      <div class="lang-menu" id="langMenu" role="menu" hidden></div>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/MRNerray/ItemGuide" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.24 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <span class="kicker"><i></i><span data-i18n="hero.kicker">ItemGuide 0.6.0 · Minecraft 1.20 · Fabric</span></span>
+      <h1 data-i18n-html="hero.title">Справочник, помощник новичка и <span class="hl">островок</span></h1>
+      <p class="lead" data-i18n="hero.lead">Мод для Minecraft Java Edition 1.20 на Fabric: все предметы и рецепты, пошаговые подсказки для первого мира выживания и компактный плавающий островок с координатами и FPS.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/MRNerray/ItemGuide/releases/latest/download/itemguide-0.6.0.jar" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span data-i18n="hero.cta.download">Скачать мод</span>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/MRNerray/ItemGuide" target="_blank" rel="noopener" data-i18n="hero.cta.github">Исходный код</a>
+      </div>
+      <p class="fine" data-i18n="hero.fine">Minecraft Java Edition 1.20 · Fabric · клиент · MIT</p>
+    </div>
+    <div class="shot">
+      <img src="icon.png" alt="Иконка ItemGuide" width="132" height="132">
+      <b>ItemGuide</b>
+      <span data-i18n="hero.card">справочник · помощник новичка · островок</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="sec" id="features">
+  <div class="wrap">
+    <h2 data-i18n="features.h2">Три части — один мод</h2>
+    <p class="sec-lead" data-i18n="features.lead">Справочник, обучение и HUD. Клавиши меняются в «Настройки → Управление → ItemGuide».</p>
+    <div class="cards">
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div>
+        <h3 data-i18n="f.guide.t">Справочник · F8</h3>
+        <p data-i18n="f.guide.d">Все предметы и блоки, характеристики, творческие вкладки, рецепты и способ крафта.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="m8 9 2 2-2 2M12 13h4"/></svg></div>
+        <h3 data-i18n="f.beginner.t">Помощник новичка · F7 / F9</h3>
+        <p data-i18n="f.beginner.d">14 шагов для первого мира выживания, подробные подсказки и дерево достижений «Помощник новичка» со своими значками-медальонами.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="6"/><path d="M7 12h3M8.5 10.5v3M15.5 11.5h.01M17.5 13.5h.01"/></svg></div>
+        <h3 data-i18n="f.hud.t">Островок · F6</h3>
+        <p data-i18n="f.hud.d">Компактная панель сверху по центру в стиле liquid glass: голова игрока, координаты и FPS. F1 и F3 прячут её вместе с HUD.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="keys">
+  <div class="wrap">
+    <h2 data-i18n="keys.h2">Клавиши</h2>
+    <p class="sec-lead" data-i18n="keys.lead">Клавиши можно переназначить: «Настройки → Управление → ItemGuide».</p>
+    <table class="keys">
+      <tr><td><kbd>F6</kbd></td><td data-i18n="keys.f6">показать или скрыть островок</td></tr>
+      <tr><td><kbd>F7</kbd></td><td data-i18n="keys.f7">показать или скрыть панель помощника новичка</td></tr>
+      <tr><td><kbd>F8</kbd></td><td data-i18n="keys.f8">открыть справочник предметов</td></tr>
+      <tr><td><kbd>F9</kbd></td><td data-i18n="keys.f9">подробнее о текущем шаге</td></tr>
+      <tr><td><kbd>L</kbd></td><td data-i18n="keys.l">окно достижений — вкладка «Помощник новичка»</td></tr>
+    </table>
+    <p class="note" data-i18n="keys.note">Язык мода — русский и английский, по языку Minecraft. Прогресс помощника хранится по мирам.</p>
+  </div>
+</section>
+
+<section class="sec" id="install">
+  <div class="wrap">
+    <h2 data-i18n="install.h2">Установка</h2>
+    <p class="sec-lead" data-i18n="install.lead">Нужен Minecraft Java Edition 1.20 и загрузчик Fabric.</p>
+    <ol class="steps">
+      <li data-i18n="install.s1">Установите Fabric Loader для Minecraft 1.20 (fabricmc.net/use) и один раз запустите игру.</li>
+      <li data-i18n="install.s2">Скачайте Fabric API 0.83.0+1.20 (Modrinth или CurseForge).</li>
+      <li data-i18n="install.s3">Положите fabric-api-0.83.0+1.20.jar и itemguide-0.6.0.jar в папку mods: %APPDATA%\.minecraft\mods.</li>
+      <li data-i18n="install.s4">Запустите профиль Fabric 1.20 — мод готов.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© 2026 MRNerray · Critica</span>
+    <span>
+      <a href="https://github.com/MRNerray/ItemGuide" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="https://github.com/MRNerray/ItemGuide/releases" target="_blank" rel="noopener" data-i18n="foot.releases">Релизы</a> ·
+      <a href="https://mrnerray.github.io/" target="_blank" rel="noopener">MRNerray</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var L = {"ru":{"page.title":"ItemGuide — справочник и помощник новичка для Minecraft 1.20","page.desc":"ItemGuide — мод для Minecraft Java Edition 1.20 (Fabric): справочник предметов и рецептов, помощник новичка с достижениями и плавающий островок с координатами и FPS.","nav.features":"Возможности","nav.keys":"Клавиши","nav.install":"Установка","lang.label":"Язык","hero.kicker":"ItemGuide 0.6.0 · Minecraft 1.20 · Fabric","hero.title":"Справочник, помощник новичка и <span class=\"hl\">островок</span>","hero.lead":"Мод для Minecraft Java Edition 1.20 на Fabric: все предметы и рецепты, пошаговые подсказки для первого мира выживания и компактный плавающий островок с координатами и FPS.","hero.cta.download":"Скачать мод","hero.cta.github":"Исходный код","hero.fine":"Minecraft Java Edition 1.20 · Fabric · клиент · MIT","hero.card":"справочник · помощник новичка · островок","features.h2":"Три части — один мод","features.lead":"Справочник, обучение и HUD. Клавиши меняются в «Настройки → Управление → ItemGuide».","f.guide.t":"Справочник · F8","f.guide.d":"Все предметы и блоки, характеристики, творческие вкладки, рецепты и способ крафта.","f.beginner.t":"Помощник новичка · F7 / F9","f.beginner.d":"14 шагов для первого мира выживания, подробные подсказки и дерево достижений «Помощник новичка» со своими значками-медальонами.","f.hud.t":"Островок · F6","f.hud.d":"Компактная панель сверху по центру в стиле liquid glass: голова игрока, координаты и FPS. F1 и F3 прячут её вместе с HUD.","keys.h2":"Клавиши","keys.lead":"Клавиши можно переназначить: «Настройки → Управление → ItemGuide».","keys.f6":"показать или скрыть островок","keys.f7":"показать или скрыть панель помощника новичка","keys.f8":"открыть справочник предметов","keys.f9":"подробнее о текущем шаге","keys.l":"окно достижений — вкладка «Помощник новичка»","keys.note":"Язык мода — русский и английский, по языку Minecraft. Прогресс помощника хранится по мирам.","install.h2":"Установка","install.lead":"Нужен Minecraft Java Edition 1.20 и загрузчик Fabric.","install.s1":"Установите Fabric Loader для Minecraft 1.20 (fabricmc.net/use) и один раз запустите игру.","install.s2":"Скачайте Fabric API 0.83.0+1.20 (Modrinth или CurseForge).","install.s3":"Положите fabric-api-0.83.0+1.20.jar и itemguide-0.6.0.jar в папку mods: %APPDATA%\\.minecraft\\mods.","install.s4":"Запустите профиль Fabric 1.20 — мод готов.","foot.releases":"Релизы"},"en":{"page.title":"ItemGuide — item reference and beginner helper for Minecraft 1.20","page.desc":"ItemGuide is a Minecraft Java Edition 1.20 (Fabric) mod: an item and recipe reference, a beginner guide with advancements, and a floating info island with coordinates and FPS.","nav.features":"Features","nav.keys":"Keys","nav.install":"Install","lang.label":"Language","hero.kicker":"ItemGuide 0.6.0 · Minecraft 1.20 · Fabric","hero.title":"Reference, beginner helper and an <span class=\"hl\">island</span>","hero.lead":"A Minecraft Java Edition 1.20 Fabric mod: every item and recipe, step-by-step tips for your first survival world, and a compact floating island with coordinates and FPS.","hero.cta.download":"Download mod","hero.cta.github":"Source code","hero.fine":"Minecraft Java Edition 1.20 · Fabric · client · MIT","hero.card":"reference · beginner helper · island","features.h2":"Three parts — one mod","features.lead":"A reference, a guide and a HUD. Keys can be rebound in “Options → Controls → ItemGuide”.","f.guide.t":"Reference · F8","f.guide.d":"All items and blocks, stats, creative tabs, recipes and how to craft.","f.beginner.t":"Beginner helper · F7 / F9","f.beginner.d":"14 steps for your first survival world, detailed hints and the “Beginner helper” advancement tree with its own medal icons.","f.hud.t":"Island · F6","f.hud.d":"A compact liquid glass panel at the top center: the player's head, coordinates and FPS. F1 and F3 hide it with the HUD.","keys.h2":"Keys","keys.lead":"Keys can be rebound: “Options → Controls → ItemGuide”.","keys.f6":"show or hide the info island","keys.f7":"show or hide the beginner helper panel","keys.f8":"open the item reference","keys.f9":"more about the current step","keys.l":"advancements window — the “Beginner helper” tab","keys.note":"Mod language: Russian and English, following Minecraft's language. Helper progress is stored per world.","install.h2":"Installation","install.lead":"Requires Minecraft Java Edition 1.20 and Fabric.","install.s1":"Install Fabric Loader for Minecraft 1.20 (fabricmc.net/use) and launch the game once.","install.s2":"Download Fabric API 0.83.0+1.20 (Modrinth or CurseForge).","install.s3":"Put fabric-api-0.83.0+1.20.jar and itemguide-0.6.0.jar into the mods folder: %APPDATA%\\.minecraft\\mods.","install.s4":"Launch the Fabric 1.20 profile — done.","foot.releases":"Releases"},"de":{"page.title":"ItemGuide — Gegenstands-Referenz und Anfänger-Helfer für Minecraft 1.20","page.desc":"ItemGuide ist ein Mod für Minecraft Java Edition 1.20 (Fabric): Referenz für Gegenstände und Rezepte, Anfänger-Helfer mit Erfolgen und eine schwebende Info-Insel mit Koordinaten und FPS.","nav.features":"Funktionen","nav.keys":"Tasten","nav.install":"Installation","lang.label":"Sprache","hero.kicker":"ItemGuide 0.6.0 · Minecraft 1.20 · Fabric","hero.title":"Referenz, Anfänger-Helfer und eine <span class=\"hl\">Insel</span>","hero.lead":"Ein Fabric-Mod für Minecraft Java Edition 1.20: alle Gegenstände und Rezepte, Schritt-für-Schritt-Tipps für die erste Überlebenswelt und eine kompakte schwebende Insel mit Koordinaten und FPS.","hero.cta.download":"Mod herunterladen","hero.cta.github":"Quellcode","hero.fine":"Minecraft Java Edition 1.20 · Fabric · Client · MIT","hero.card":"Referenz · Anfänger-Helfer · Insel","features.h2":"Drei Teile — ein Mod","features.lead":"Referenz, Anleitung und HUD. Tasten sind unter „Optionen → Steuerung → ItemGuide“ änderbar.","f.guide.t":"Referenz · F8","f.guide.d":"Alle Gegenstände und Blöcke, Werte, Kreativ-Tabs, Rezepte und Herstellung.","f.beginner.t":"Anfänger-Helfer · F7 / F9","f.beginner.d":"14 Schritte für die erste Überlebenswelt, ausführliche Hinweise und der Erfolgsbaum „Anfänger-Helfer“ mit eigenen Medaillen-Symbolen.","f.hud.t":"Insel · F6","f.hud.d":"Eine kompakte Liquid-Glass-Leiste oben mittig: Spielerkopf, Koordinaten und FPS. F1 und F3 blenden sie mit dem HUD aus.","keys.h2":"Tasten","keys.lead":"Tasten können neu belegt werden: „Optionen → Steuerung → ItemGuide“.","keys.f6":"Info-Insel ein-/ausblenden","keys.f7":"Anfänger-Helfer-Panel ein-/ausblenden","keys.f8":"Gegenstands-Referenz öffnen","keys.f9":"Mehr zum aktuellen Schritt","keys.l":"Erfolgsfenster — Register „Anfänger-Helfer“","keys.note":"Mod-Sprache: Russisch und Englisch, entsprechend der Minecraft-Sprache. Fortschritt wird pro Welt gespeichert.","install.h2":"Installation","install.lead":"Erfordert Minecraft Java Edition 1.20 und Fabric.","install.s1":"Fabric Loader für Minecraft 1.20 installieren (fabricmc.net/use) und das Spiel einmal starten.","install.s2":"Fabric API 0.83.0+1.20 herunterladen (Modrinth oder CurseForge).","install.s3":"fabric-api-0.83.0+1.20.jar und itemguide-0.6.0.jar in den Mods-Ordner legen: %APPDATA%\\.minecraft\\mods.","install.s4":"Fabric-1.20-Profil starten — fertig.","foot.releases":"Releases"},"fr":{"page.title":"ItemGuide — référence des objets et aide débutant pour Minecraft 1.20","page.desc":"ItemGuide est un mod Minecraft Java Edition 1.20 (Fabric) : référence des objets et recettes, aide débutant avec succès et îlot flottant avec coordonnées et FPS.","nav.features":"Fonctionnalités","nav.keys":"Touches","nav.install":"Installation","lang.label":"Langue","hero.kicker":"ItemGuide 0.6.0 · Minecraft 1.20 · Fabric","hero.title":"Référence, aide débutant et un <span class=\"hl\">îlot</span>","hero.lead":"Un mod Fabric pour Minecraft Java Edition 1.20 : tous les objets et recettes, des conseils pas à pas pour votre premier monde survie et un îlot flottant compact avec coordonnées et FPS.","hero.cta.download":"Télécharger le mod","hero.cta.github":"Code source","hero.fine":"Minecraft Java Edition 1.20 · Fabric · client · MIT","hero.card":"référence · aide débutant · îlot","features.h2":"Trois parties — un mod","features.lead":"Référence, guide et HUD. Les touches se changent dans « Options → Contrôles → ItemGuide ».","f.guide.t":"Référence · F8","f.guide.d":"Tous les objets et blocs, caractéristiques, onglets créatifs, recettes et fabrication.","f.beginner.t":"Aide débutant · F7 / F9","f.beginner.d":"14 étapes pour votre premier monde survie, des astuces détaillées et l’arbre de succès « Aide débutant » avec ses propres médailles.","f.hud.t":"Îlot · F6","f.hud.d":"Un panneau compact en liquid glass en haut au centre : tête du joueur, coordonnées et FPS. F1 et F3 le masquent avec le HUD.","keys.h2":"Touches","keys.lead":"Les touches sont réassignables : « Options → Contrôles → ItemGuide ».","keys.f6":"afficher ou masquer l'îlot d'informations","keys.f7":"afficher ou masquer le panneau d'aide débutant","keys.f8":"ouvrir la référence des objets","keys.f9":"plus d'informations sur l'étape en cours","keys.l":"fenêtre des succès — onglet « Aide débutant »","keys.note":"Langue du mod : russe et anglais, selon la langue de Minecraft. La progression est enregistrée par monde.","install.h2":"Installation","install.lead":"Nécessite Minecraft Java Edition 1.20 et Fabric.","install.s1":"Installez Fabric Loader pour Minecraft 1.20 (fabricmc.net/use) et lancez le jeu une fois.","install.s2":"Téléchargez Fabric API 0.83.0+1.20 (Modrinth ou CurseForge).","install.s3":"Placez fabric-api-0.83.0+1.20.jar et itemguide-0.6.0.jar dans le dossier mods : %APPDATA%\\.minecraft\\mods.","install.s4":"Lancez le profil Fabric 1.20 — c'est prêt.","foot.releases":"Versions"},"es":{"page.title":"ItemGuide — referencia de objetos y ayudante para principiantes para Minecraft 1.20","page.desc":"ItemGuide es un mod para Minecraft Java Edition 1.20 (Fabric): referencia de objetos y recetas, ayudante para principiantes con logros e isla flotante con coordenadas y FPS.","nav.features":"Funciones","nav.keys":"Teclas","nav.install":"Instalación","lang.label":"Idioma","hero.kicker":"ItemGuide 0.6.0 · Minecraft 1.20 · Fabric","hero.title":"Referencia, ayudante y una <span class=\"hl\">isla</span>","hero.lead":"Un mod de Fabric para Minecraft Java Edition 1.20: todos los objetos y recetas, consejos paso a paso para tu primer mundo de supervivencia y una isla flotante compacta con coordenadas y FPS.","hero.cta.download":"Descargar mod","hero.cta.github":"Código fuente","hero.fine":"Minecraft Java Edition 1.20 · Fabric · cliente · MIT","hero.card":"referencia · ayudante · isla","features.h2":"Tres partes — un mod","features.lead":"Referencia, guía y HUD. Las teclas se cambian en «Opciones → Controles → ItemGuide».","f.guide.t":"Referencia · F8","f.guide.d":"Todos los objetos y bloques, características, pestañas creativas, recetas y fabricación.","f.beginner.t":"Ayudante · F7 / F9","f.beginner.d":"14 pasos para tu primer mundo de supervivencia, consejos detallados y el árbol de logros «Ayudante para principiantes» con sus medallas.","f.hud.t":"Isla · F6","f.hud.d":"Un panel compacto de liquid glass arriba al centro: cabeza del jugador, coordenadas y FPS. F1 y F3 lo ocultan junto con el HUD.","keys.h2":"Teclas","keys.lead":"Las teclas se pueden reasignar: «Opciones → Controles → ItemGuide».","keys.f6":"mostrar u ocultar la isla de información","keys.f7":"mostrar u ocultar el panel del ayudante","keys.f8":"abrir la referencia de objetos","keys.f9":"más información del paso actual","keys.l":"ventana de logros — pestaña «Ayudante para principiantes»","keys.note":"Idioma del mod: ruso e inglés, según el idioma de Minecraft. El progreso se guarda por mundo.","install.h2":"Instalación","install.lead":"Requiere Minecraft Java Edition 1.20 y Fabric.","install.s1":"Instala Fabric Loader para Minecraft 1.20 (fabricmc.net/use) y ejecuta el juego una vez.","install.s2":"Descarga Fabric API 0.83.0+1.20 (Modrinth o CurseForge).","install.s3":"Coloca fabric-api-0.83.0+1.20.jar e itemguide-0.6.0.jar en la carpeta mods: %APPDATA%\\.minecraft\\mods.","install.s4":"Inicia el perfil Fabric 1.20 — listo.","foot.releases":"Versiones"},"pt":{"page.title":"ItemGuide — referência de itens e ajudante para iniciantes para Minecraft 1.20","page.desc":"ItemGuide é um mod para Minecraft Java Edition 1.20 (Fabric): referência de itens e receitas, ajudante para iniciantes com conquistas e ilha flutuante com coordenadas e FPS.","nav.features":"Recursos","nav.keys":"Teclas","nav.install":"Instalação","lang.label":"Idioma","hero.kicker":"ItemGuide 0.6.0 · Minecraft 1.20 · Fabric","hero.title":"Referência, ajudante e uma <span class=\"hl\">ilha</span>","hero.lead":"Um mod Fabric para Minecraft Java Edition 1.20: todos os itens e receitas, dicas passo a passo para seu primeiro mundo de sobrevivência e uma ilha flutuante compacta com coordenadas e FPS.","hero.cta.download":"Baixar mod","hero.cta.github":"Código-fonte","hero.fine":"Minecraft Java Edition 1.20 · Fabric · cliente · MIT","hero.card":"referência · ajudante · ilha","features.h2":"Três partes — um mod","features.lead":"Referência, guia e HUD. As teclas podem ser alteradas em «Opções → Controles → ItemGuide».","f.guide.t":"Referência · F8","f.guide.d":"Todos os itens e blocos, características, abas criativas, receitas e fabricação.","f.beginner.t":"Ajudante · F7 / F9","f.beginner.d":"14 passos para seu primeiro mundo de sobrevivência, dicas detalhadas e a árvore de conquistas «Ajudante para iniciantes» com suas medalhas.","f.hud.t":"Ilha · F6","f.hud.d":"Um painel compacto de liquid glass no topo central: cabeça do jogador, coordenadas e FPS. F1 e F3 a ocultam junto com o HUD.","keys.h2":"Teclas","keys.lead":"As teclas podem ser reatribuídas: «Opções → Controles → ItemGuide».","keys.f6":"mostrar ou ocultar a ilha de informações","keys.f7":"mostrar ou ocultar o painel do ajudante","keys.f8":"abrir a referência de itens","keys.f9":"mais informações sobre o passo atual","keys.l":"janela de conquistas — aba «Ajudante para iniciantes»","keys.note":"Idioma do mod: russo e inglês, conforme o idioma do Minecraft. O progresso é salvo por mundo.","install.h2":"Instalação","install.lead":"Requer Minecraft Java Edition 1.20 e Fabric.","install.s1":"Instale o Fabric Loader para Minecraft 1.20 (fabricmc.net/use) e execute o jogo uma vez.","install.s2":"Baixe o Fabric API 0.83.0+1.20 (Modrinth ou CurseForge).","install.s3":"Coloque fabric-api-0.83.0+1.20.jar e itemguide-0.6.0.jar na pasta mods: %APPDATA%\\.minecraft\\mods.","install.s4":"Inicie o perfil Fabric 1.20 — pronto.","foot.releases":"Versões"},"zh":{"page.title":"ItemGuide — Minecraft 1.20 物品参考与新手助手","page.desc":"ItemGuide 是 Minecraft Java Edition 1.20（Fabric）模组：物品与配方参考、带成就的新手助手，以及显示坐标和 FPS 的悬浮信息岛。","nav.features":"功能","nav.keys":"按键","nav.install":"安装","lang.label":"语言","hero.kicker":"ItemGuide 0.6.0 · Minecraft 1.20 · Fabric","hero.title":"参考手册、新手助手与<span class=\"hl\">信息岛</span>","hero.lead":"适用于 Minecraft Java Edition 1.20 的 Fabric 模组：所有物品与配方、第一个生存世界的分步提示，以及显示坐标和 FPS 的紧凑悬浮信息岛。","hero.cta.download":"下载模组","hero.cta.github":"源代码","hero.fine":"Minecraft Java Edition 1.20 · Fabric · 客户端 · MIT","hero.card":"参考 · 新手助手 · 信息岛","features.h2":"三个部分，一个模组","features.lead":"参考、教程与 HUD。按键可在「设置 → 控制 → ItemGuide」中更改。","f.guide.t":"参考手册 · F8","f.guide.d":"所有物品和方块、属性、创造模式标签页、配方与合成方法。","f.beginner.t":"新手助手 · F7 / F9","f.beginner.d":"14 个步骤帮助你的第一个生存世界，包含详细提示和带专属奖章图标的「新手助手」成就树。","f.hud.t":"信息岛 · F6","f.hud.d":"顶部居中的紧凑 liquid glass 面板：玩家头像、坐标和 FPS。F1 和 F3 会随 HUD 一起隐藏它。","keys.h2":"按键","keys.lead":"按键可在「选项 → 控制 → ItemGuide」中重新绑定。","keys.f6":"显示或隐藏信息岛","keys.f7":"显示或隐藏新手助手面板","keys.f8":"打开物品参考","keys.f9":"查看当前步骤的更多信息","keys.l":"成就窗口 —「新手助手」标签页","keys.note":"模组语言：俄语和英语，跟随 Minecraft 语言。助手进度按世界保存。","install.h2":"安装","install.lead":"需要 Minecraft Java Edition 1.20 和 Fabric。","install.s1":"为 Minecraft 1.20 安装 Fabric Loader（fabricmc.net/use），并启动游戏一次。","install.s2":"下载 Fabric API 0.83.0+1.20（Modrinth 或 CurseForge）。","install.s3":"将 fabric-api-0.83.0+1.20.jar 和 itemguide-0.6.0.jar 放入 mods 文件夹：%APPDATA%\\.minecraft\\mods。","install.s4":"启动 Fabric 1.20 配置 — 完成。","foot.releases":"发布"},"ja":{"page.title":"ItemGuide — Minecraft 1.20 のアイテム図鑑と初心者ガイド","page.desc":"ItemGuide は Minecraft Java Edition 1.20（Fabric）向け MOD：アイテムとレシピの図鑑、実績付きの初心者ガイド、座標と FPS を表示するフローティング アイランド。","nav.features":"機能","nav.keys":"キー","nav.install":"インストール","lang.label":"言語","hero.kicker":"ItemGuide 0.6.0 · Minecraft 1.20 · Fabric","hero.title":"図鑑、初心者ガイド、そして<span class=\"hl\">アイランド</span>","hero.lead":"Minecraft Java Edition 1.20 の Fabric 向け MOD：すべてのアイテムとレシピ、最初のサバイバル ワールドのためのステップ別ヒント、座標と FPS を表示するコンパクトなフローティング アイランド。","hero.cta.download":"MOD をダウンロード","hero.cta.github":"ソースコード","hero.fine":"Minecraft Java Edition 1.20 · Fabric · クライアント · MIT","hero.card":"図鑑 · 初心者ガイド · アイランド","features.h2":"3 つの機能、1 つの MOD","features.lead":"図鑑、ガイド、HUD。キーは「設定 → 操作方法 → ItemGuide」で変更できます。","f.guide.t":"図鑑 · F8","f.guide.d":"すべてのアイテムとブロック、性能、クリエイティブ タブ、レシピと作り方。","f.beginner.t":"初心者ガイド · F7 / F9","f.beginner.d":"最初のサバイバル ワールドのための 14 ステップ、詳しいヒント、専用メダル アイコン付きの実績ツリー「初心者ガイド」。","f.hud.t":"アイランド · F6","f.hud.d":"画面上部中央のコンパクトな liquid glass パネル：プレイヤーの頭、座標、FPS。F1 と F3 で HUD と一緒に非表示になります。","keys.h2":"キー","keys.lead":"キーは「設定 → 操作方法 → ItemGuide」で再設定できます。","keys.f6":"情報アイランドの表示／非表示","keys.f7":"初心者ガイド パネルの表示／非表示","keys.f8":"アイテム図鑑を開く","keys.f9":"現在のステップの詳細","keys.l":"実績ウィンドウ —「初心者ガイド」タブ","keys.note":"MOD の言語はロシア語と英語（Minecraft の言語に追従）。ガイドの進行状況はワールドごとに保存されます。","install.h2":"インストール","install.lead":"Minecraft Java Edition 1.20 と Fabric が必要です。","install.s1":"Minecraft 1.20 用の Fabric Loader をインストールし（fabricmc.net/use）、一度ゲームを起動します。","install.s2":"Fabric API 0.83.0+1.20 をダウンロードします（Modrinth または CurseForge）。","install.s3":"fabric-api-0.83.0+1.20.jar と itemguide-0.6.0.jar を mods フォルダー（%APPDATA%\\.minecraft\\mods）に入れます。","install.s4":"Fabric 1.20 のプロファイルを起動すれば完了です。","foot.releases":"リリース"}};
+  var CODES = ["ru", "en", "de", "fr", "es", "pt", "zh", "ja"];
+  var NAMES = {ru: "Русский", en: "English", de: "Deutsch", fr: "Français", es: "Español", pt: "Português", zh: "中文", ja: "日本語"};
+  var cur = "ru";
+  var btn = document.getElementById("langBtn");
+  var menu = document.getElementById("langMenu");
+  var label = document.getElementById("langLabel");
+  function t(k) { return (L[cur] && L[cur][k]) || L.en[k] || k; }
+  function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+  function applyLang(lg) {
+    if (!L[lg]) lg = "en";
+    cur = lg;
+    document.documentElement.lang = lg;
+    document.title = t("page.title");
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute("content", t("page.desc"));
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (el) { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+    menu.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-checked", b.getAttribute("data-lang") === lg ? "true" : "false"); });
+    label.textContent = NAMES[lg] || lg;
+    btn.setAttribute("aria-label", t("lang.label"));
+    try { localStorage.setItem("itemguide-lang", lg); } catch (e) {}
+  }
+  CODES.forEach(function (code) {
+    var b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("data-lang", code); b.setAttribute("aria-checked", "false");
+    b.textContent = NAMES[code];
+    b.addEventListener("click", function () { applyLang(code); closeMenu(); btn.focus(); });
+    menu.appendChild(b);
+  });
+  btn.addEventListener("click", function () {
+    var open = menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) { var c = menu.querySelector('button[aria-checked="true"]') || menu.querySelector("button"); if (c) c.focus(); }
+  });
+  document.addEventListener("click", function (e) { if (!menu.hidden && !e.target.closest(".lang")) closeMenu(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { closeMenu(); btn.focus(); } });
+  var saved = null; try { saved = localStorage.getItem("itemguide-lang"); } catch (e) {}
+  var navLang = (navigator.language || "ru").toLowerCase().slice(0, 2);
+  if (!L[navLang]) navLang = "en";
+  applyLang(saved && L[saved] ? saved : navLang);
+})();
+</script>
+</body>
+</html>

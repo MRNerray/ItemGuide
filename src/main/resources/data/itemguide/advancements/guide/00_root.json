@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "itemguide:badge_first_log"
+    },
+    "title": {
+      "translate": "guide.root.title"
+    },
+    "description": {
+      "translate": "guide.root.desc"
+    },
+    "frame": "task",
+    "background": "itemguide:textures/gui/advancements/backgrounds/guide.png",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

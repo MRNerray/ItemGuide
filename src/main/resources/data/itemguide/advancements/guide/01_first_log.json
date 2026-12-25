@@ -1,0 +1,41 @@
+{
+    "display":  {
+                    "icon":  {
+                                 "item":  "itemguide:badge_first_log"
+                             },
+                    "title":  {
+                                  "translate":  "guide.step.first_log.title"
+                              },
+                    "description":  {
+                                        "translate":  "guide.step.first_log.desc"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  true
+                },
+    "criteria":  {
+                     "got":  {
+                                 "trigger":  "minecraft:inventory_changed",
+                                 "conditions":  {
+                                                    "items":  [
+                                                                  {
+                                                                      "items":  [
+                                                                                    "minecraft:oak_log",
+                                                                                    "minecraft:spruce_log",
+                                                                                    "minecraft:birch_log",
+                                                                                    "minecraft:jungle_log",
+                                                                                    "minecraft:acacia_log",
+                                                                                    "minecraft:dark_oak_log",
+                                                                                    "minecraft:mangrove_log",
+                                                                                    "minecraft:cherry_log",
+                                                                                    "minecraft:crimson_stem",
+                                                                                    "minecraft:warped_stem"
+                                                                                ]
+                                                                  }
+                                                              ]
+                                                }
+                             }
+                 },
+    "parent":  "itemguide:guide/00_root"
+}

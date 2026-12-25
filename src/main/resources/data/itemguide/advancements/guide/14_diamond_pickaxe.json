@@ -1,0 +1,32 @@
+{
+    "display":  {
+                    "icon":  {
+                                 "item":  "itemguide:badge_diamond_pickaxe"
+                             },
+                    "title":  {
+                                  "translate":  "guide.step.diamond_pickaxe.title"
+                              },
+                    "description":  {
+                                        "translate":  "guide.step.diamond_pickaxe.desc"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  false,
+                    "hidden":  true
+                },
+    "parent":  "itemguide:guide/13_diamond",
+    "criteria":  {
+                     "got":  {
+                                 "trigger":  "minecraft:inventory_changed",
+                                 "conditions":  {
+                                                    "items":  [
+                                                                  {
+                                                                      "items":  [
+                                                                                    "minecraft:diamond_pickaxe"
+                                                                                ]
+                                                                  }
+                                                              ]
+                                                }
+                             }
+                 }
+}
